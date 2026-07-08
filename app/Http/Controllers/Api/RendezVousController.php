@@ -115,4 +115,36 @@ class RendezVousController extends Controller
             'rendez_vous' => $rdv,
         ]);
     }
+    /**
+     * Liste des patients uniques suivis par le médecin connecté
+     */
+    public function mesPatients(Request $request)
+    {
+        $user = $request->user();
+        $medecin = $user->medecin;
+
+        if (! $medecin) {
+            return response()->json(['message' => 'Rôle non autorisé pour cette action'], 403);
+        }
+
+        $rdvs = RendezVous::where('medecin_id', $medecin->id)
+            ->with(['patient.user'])
+            ->orderBy('date', 'desc')
+            ->get();
+
+        $patients = $rdvs->pluck('patient')
+            ->filter()
+            ->unique('id')
+            ->values()
+            ->map(function ($patient) use ($rdvs) {
+                $dernierRdv = $rdvs->where('patient_id', $patient->id)->first();
+                return [
+                    'id' => $patient->id,
+                    'nom' => $patient->user->name ?? 'Inconnu',
+                    'derniere_visite' => $dernierRdv->date ?? null,
+                ];
+            });
+
+        return response()->json(['patients' => $patients]);
+    }
 }

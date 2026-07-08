@@ -8,8 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Medicament extends Model
 {
-    protected $fillable = [
-        'dci', 'dosage', 'categorie_therapeutique', 'forme', 'ordonnance_obligatoire',
+   protected $fillable = [
+        'dci', 'dosage', 'categorie_therapeutique', 'forme', 'ordonnance_obligatoire', 'prix',
     ];
 
     protected $casts = [

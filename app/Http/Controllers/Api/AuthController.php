@@ -69,13 +69,20 @@ class AuthController extends Controller
                 ]);
                 break;
 
-            case 'pharmacien':
-                Pharmacien::create([
+           case 'pharmacien':
+                $pharmacien = Pharmacien::create([
                     'user_id' => $user->id,
                     'matricule' => $request->matricule,
                     'numero_licence' => $request->numero_licence,
                     'telephone' => $request->telephone,
                     'statut_validation' => 'en_attente',
+                ]);
+
+                $pharmacien->pharmacies()->create([
+                    'nom' => $request->nom_pharmacie ?? $request->name . ' - Pharmacie',
+                    'adresse' => $request->adresse_pharmacie ?? 'Adresse non renseignée',
+                    'latitude' => $request->latitude ?? 14.6928,
+                    'longitude' => $request->longitude ?? -17.4467,
                 ]);
                 break;
         }

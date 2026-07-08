@@ -54,4 +54,32 @@ class MedicamentController extends Controller
             'total_pharmacies' => $stocks->count(),
         ]);
     }
+    /**
+     * Créer un nouveau médicament dans le catalogue
+     */
+    public function store(Request $request)
+    {
+        $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
+            'dci'                     => 'required|string|max:255',
+            'dosage'                  => 'nullable|string|max:100',
+            'categorie_therapeutique' => 'nullable|string|max:255',
+            'forme'                   => 'required|in:comprime,sirop,injectable,pommade,autre',
+            'ordonnance_obligatoire'  => 'required|boolean',
+            'prix'                    => 'required|numeric|min:0',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'message' => 'Erreur de validation',
+                'errors'  => $validator->errors(),
+            ], 422);
+        }
+
+        $medicament = Medicament::create($request->all());
+
+        return response()->json([
+            'message'    => 'Médicament créé avec succès',
+            'medicament' => $medicament,
+        ], 201);
+    }
 }
